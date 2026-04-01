@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Italia 2026">
+<meta name="theme-color" content="#1a1410">
+<title>Italia 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F7F3EC;
+  --warm: #FDFAF5;
+  --terra: #C4603A;
+  --terra-l: #D4845F;
+  --sage: #7A8B6F;
+  --gold: #B8955A;
+  --dark: #1a1410;
+  --dark2: #2A2320;
+  --mid: #5A4F47;
+  --light: #A89D94;
+  --border: rgba(184,149,90,0.22);
+  --nav-h: 72px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; background:var(--dark); overflow:hidden; }
+body { font-family:'DM Sans',sans-serif; font-weight:300; color:var(--cream); }
+
+/* SHELL */
+#app { display:flex; flex-direction:column; height:100%; max-width:430px; margin:0 auto; position:relative; background:var(--cream); color:var(--dark2); }
+
+/* SCREENS */
+.screen { display:none; flex-direction:column; flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:calc(var(--nav-h) + var(--safe-b)); }
+.screen.active { display:flex; }
+
+/* NAV */
+#nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; height:calc(var(--nav-h) + var(--safe-b)); background:var(--dark2); border-top:1px solid rgba(184,149,90,0.2); display:flex; align-items:flex-start; padding-top:8px; z-index:100; }
+.nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; border:none; background:transparent; color:rgba(247,243,236,0.4); cursor:pointer; transition:color 0.2s; }
+.nav-btn.active { color:var(--gold); }
+.nav-icon { font-size:20px; line-height:1; }
+.nav-label { font-size:9px; letter-spacing:1.5px; text-transform:uppercase; font-family:'DM Sans',sans-serif; }
+
+/* ===================== HOME SCREEN ===================== */
+.home-hero {
+  background:var(--dark2);
+  color:var(--cream);
+  padding:56px 28px 32px;
+  position:relative;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.home-hero::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at top right, rgba(196,96,58,0.18) 0%, transparent 65%);
+  pointer-events:none;
+}
+.home-date-pill {
+  display:inline-block;
+  font-size:10px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:14px;
+}
+.home-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:42px;
+  font-weight:300;
+  line-height:1.05;
+  margin-bottom:6px;
+}
+.home-title em { font-style:italic; color:var(--terra-l); }
+.home-sub { font-size:12px; color:rgba(247,243,236,0.5); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:24px; }
+.home-progress-row { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+.home-progress-bar { flex:1; height:2px; background:rgba(255,255,255,0.1); border-radius:1px; overflow:hidden; }
+.home-progress-fill { height:100%; background:var(--gold); border-radius:1px; transition:width 0.6s ease; }
+.home-progress-label { font-size:10px; color:rgba(247,243,236,0.45); letter-spacing:1px; white-space:nowrap; }
+
+/* TODAY CARD */
+.today-card { margin:20px 16px 0; background:white; border-radius:16px; border:1px solid var(--border); overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.06); }
+.today-card-header { background:var(--terra); color:white; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; }
+.today-card-header .label { font-size:9px; letter-spacing:3px; text-transform:uppercase; opacity:0.8; }
+.today-card-header .day-name { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; }
+.today-events { padding:16px 18px; }
+.today-event { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid rgba(184,149,90,0.12); }
+.today-event:last-child { border-bottom:none; padding-bottom:0; }
+.today-event-dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+.dot-flight { background:var(--terra); }
+.dot-hotel { background:var(--sage); }
+.dot-car { background:var(--gold); }
+.today-event-time { font-size:11px; color:var(--light); min-width:38px; padding-top:2px; }
+.today-event-text { font-size:13px; color:var(--mid); flex:1; line-height:1.5; }
+.today-event-text strong { color:var(--dark2); font-weight:500; }
+.no-events { padding:20px; text-align:center; font-size:13px; color:var(--light); font-style:italic; }
+
+/* WEATHER */
+.weather-section { margin:16px 16px 0; }
+.weather-section-title { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--light); margin-bottom:10px; padding-left:4px; }
+.weather-cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.weather-card { background:white; border-radius:14px; border:1px solid var(--border); padding:16px; text-align:center; }
+.weather-city { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--light); margin-bottom:6px; }
+.weather-emoji { font-size:32px; margin-bottom:6px; display:block; }
+.weather-temp { font-family:'Cormorant Garamond',serif; font-size:36px; font-weight:300; color:var(--dark2); line-height:1; }
+.weather-desc { font-size:11px; color:var(--mid); margin-top:4px; }
+.weather-minmax { font-size:10px; color:var(--light); margin-top:4px; }
+.weather-loading { text-align:center; padding:20px; font-size:12px; color:var(--light); }
+
+/* UPCOMING */
+.upcoming-section { margin:16px 16px 20px; }
+.upcoming-title { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--light); margin-bottom:10px; padding-left:4px; }
+.upcoming-item { display:flex; gap:14px; align-items:flex-start; padding:12px 14px; background:white; border-radius:12px; border:1px solid var(--border); margin-bottom:8px; }
+.upcoming-date-box { background:var(--dark2); color:var(--cream); border-radius:8px; padding:6px 10px; text-align:center; flex-shrink:0; min-width:44px; }
+.upcoming-date-box .umo { font-size:8px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); }
+.upcoming-date-box .uday { font-family:'Cormorant Garamond',serif; font-size:22px; line-height:1; }
+.upcoming-info { flex:1; }
+.upcoming-info strong { font-size:13px; font-weight:500; color:var(--dark2); display:block; margin-bottom:2px; }
+.upcoming-info span { font-size:11px; color:var(--mid); }
+
+/* ===================== FLIGHTS ===================== */
+.page-header { background:var(--dark2); padding:52px 24px 24px; color:var(--cream); flex-shrink:0; }
+.page-header .ph-eye { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.page-header h2 { font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:300; }
+
+.section-content { padding:16px 16px 0; }
+
+.flight-card { background:var(--dark2); color:var(--cream); border-radius:16px; padding:20px; margin-bottom:14px; }
+.fc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px; }
+.fc-airline { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:4px; }
+.fc-route { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:300; }
+.fc-num { font-size:10px; color:rgba(247,243,236,0.4); letter-spacing:1px; }
+.fc-times { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; border-top:1px solid rgba(247,243,236,0.1); padding-top:16px; }
+.fc-ep .time { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:300; line-height:1; }
+.fc-ep .apt { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:rgba(247,243,236,0.45); margin-top:3px; }
+.fc-ep .fdate { font-size:10px; color:var(--gold); margin-top:2px; }
+.fc-ep.right { text-align:right; }
+.fc-dur { text-align:center; font-size:10px; color:rgba(247,243,236,0.35); letter-spacing:0.5px; }
+.fc-dur::before { content:''; display:block; width:100%; height:1px; background:rgba(247,243,236,0.15); margin-bottom:6px; }
+.fc-pax { margin-top:14px; padding-top:12px; border-top:1px solid rgba(247,243,236,0.08); font-size:10px; color:rgba(247,243,236,0.4); line-height:1.7; }
+.confirmed-badge { display:inline-block; background:rgba(122,139,111,0.2); color:#9ab88a; font-size:9px; letter-spacing:1px; text-transform:uppercase; padding:2px 8px; border-radius:4px; margin-left:8px; }
+
+/* ===================== HOTELS ===================== */
+.hotel-card { background:white; border-radius:16px; border:1px solid var(--border); overflow:hidden; margin-bottom:14px; }
+.hotel-card-header { padding:16px 18px 14px; border-bottom:1px solid var(--border); }
+.hotel-card-nights { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--terra); margin-bottom:6px; }
+.hotel-card-name { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; color:var(--dark2); line-height:1.2; margin-bottom:2px; }
+.hotel-card-loc { font-size:11px; color:var(--light); }
+.hotel-card-body { padding:14px 18px; }
+.hrow { display:flex; justify-content:space-between; align-items:baseline; padding:5px 0; border-bottom:1px solid rgba(184,149,90,0.1); font-size:12px; }
+.hrow:last-child { border-bottom:none; }
+.hrow label { color:var(--light); font-size:10px; letter-spacing:1px; text-transform:uppercase; }
+.hrow span { color:var(--dark2); font-weight:400; text-align:right; max-width:200px; font-size:12px; }
+.hotel-price { margin:12px 18px 16px; padding:12px 14px; background:var(--cream); border-radius:10px; display:flex; justify-content:space-between; align-items:baseline; }
+.hotel-price label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--light); }
+.hotel-price span { font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--dark2); }
+.notice-box { margin:0 18px 16px; padding:12px 14px; background:rgba(196,96,58,0.06); border-left:3px solid var(--terra); border-radius:0 8px 8px 0; font-size:11.5px; color:var(--mid); line-height:1.6; }
+.notice-box strong { display:block; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--terra); margin-bottom:4px; font-weight:500; }
+
+/* ===================== CAR / EXTRAS ===================== */
+.car-card { background:white; border-radius:16px; border:1px solid var(--border); overflow:hidden; margin-bottom:14px; }
+.car-header { background:var(--dark2); padding:18px; color:var(--cream); }
+.car-header .car-eye { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+.car-header h3 { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:300; }
+.car-body { padding:14px 18px; }
+.car-specs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.car-spec { background:var(--cream); border-radius:8px; padding:10px 12px; }
+.car-spec label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--light); display:block; margin-bottom:3px; }
+.car-spec span { font-size:12px; color:var(--dark2); font-weight:400; }
+
+/* ===================== RESERVATIONS ===================== */
+.res-card { background:white; border-radius:16px; border:1px solid var(--border); padding:16px 18px; margin-bottom:12px; }
+.res-card-type { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--terra); margin-bottom:8px; }
+.res-card h3 { font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--dark2); margin-bottom:12px; }
+.ref-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid rgba(184,149,90,0.1); font-size:12px; }
+.ref-row:last-child { border-bottom:none; }
+.ref-row label { color:var(--light); font-size:10px; text-transform:uppercase; letter-spacing:1px; }
+.ref-row span { color:var(--dark2); font-family:'DM Sans',sans-serif; }
+.ref-row span.mono { font-family:monospace; letter-spacing:0.5px; }
+.cancel-note { margin-top:12px; padding:10px 12px; background:rgba(196,96,58,0.06); border-radius:8px; font-size:11px; color:var(--mid); }
+.cancel-note strong { color:var(--terra); }
+
+/* SCROLLBAR */
+.screen::-webkit-scrollbar { display:none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="home-hero">
+      <div class="home-date-pill" id="h-today-label">Loading...</div>
+      <div class="home-title" id="h-hero-title">Rome &amp; <em>Sardinia</em></div>
+      <div class="home-sub">Adam &amp; Suhasini · Jun 24 – Jul 4</div>
+      <div class="home-progress-row">
+        <div class="home-progress-bar"><div class="home-progress-fill" id="h-progress" style="width:0%"></div></div>
+        <div class="home-progress-label" id="h-progress-label">10 nights total</div>
+      </div>
+    </div>
+
+    <!-- Today card -->
+    <div class="today-card">
+      <div class="today-card-header">
+        <div>
+          <div class="label">Today</div>
+          <div class="day-name" id="today-day-name">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="label">Location</div>
+          <div style="font-size:14px;margin-top:2px" id="today-location">—</div>
+        </div>
+      </div>
+      <div class="today-events" id="today-events">
+        <div class="no-events">Loading itinerary...</div>
+      </div>
+    </div>
+
+    <!-- Weather -->
+    <div class="weather-section">
+      <div class="weather-section-title">Weather in Italy</div>
+      <div class="weather-cards" id="weather-cards">
+        <div class="weather-card"><div class="weather-loading">Loading…</div></div>
+        <div class="weather-card"><div class="weather-loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- Upcoming -->
+    <div class="upcoming-section">
+      <div class="upcoming-title" id="upcoming-label">Upcoming</div>
+      <div id="upcoming-list"></div>
+    </div>
+  </div>
+
+  <!-- FLIGHTS -->
+  <div class="screen" id="screen-flights">
+    <div class="page-header">
+      <div class="ph-eye">ITA Airways · Booking ZCFKYW</div>
+      <h2>Flights</h2>
+    </div>
+    <div class="section-content">
+
+      <div class="flight-card">
+        <div class="fc-top">
+          <div>
+            <div class="fc-airline">ITA Airways</div>
+            <div class="fc-route">New York → Rome</div>
+          </div>
+          <div style="text-align:right">
+            <div class="fc-num">AZ611</div>
+            <span class="confirmed-badge">Confirmed</span>
+          </div>
+        </div>
+        <div class="fc-times">
+          <div class="fc-ep">
+            <div class="time">21:10</div>
+            <div class="apt">JFK · T1</div>
+            <div class="fdate">Wed, Jun 24</div>
+          </div>
+          <div class="fc-dur">8h 40m</div>
+          <div class="fc-ep right">
+            <div class="time">11:50</div>
+            <div class="apt">FCO · T3</div>
+            <div class="fdate">Thu, Jun 25</div>
+          </div>
+        </div>
+        <div class="fc-pax">
+          Passengers: Adam Rosen &amp; Suhasini Buckey<br>
+          Baggage: 1 checked bag each (free, up to 23kg) · 1 carry-on each (8kg)<br>
+          Ticket #: 055 2114661132 / 055 2114661133
+        </div>
+      </div>
+
+      <div class="flight-card">
+        <div class="fc-top">
+          <div>
+            <div class="fc-airline">ITA Airways</div>
+            <div class="fc-route">Rome → New York</div>
+          </div>
+          <div style="text-align:right">
+            <div class="fc-num">AZ610</div>
+            <span class="confirmed-badge">Confirmed</span>
+          </div>
+        </div>
+        <div class="fc-times">
+          <div class="fc-ep">
+            <div class="time">15:10</div>
+            <div class="apt">FCO · T1</div>
+            <div class="fdate">Sat, Jul 4</div>
+          </div>
+          <div class="fc-dur">9h 45m</div>
+          <div class="fc-ep right">
+            <div class="time">18:55</div>
+            <div class="apt">JFK · T1</div>
+            <div class="fdate">Sat, Jul 4</div>
+          </div>
+        </div>
+        <div class="fc-pax">
+          Passengers: Adam Rosen &amp; Suhasini Buckey<br>
+          Baggage: 1 checked bag each (free, up to 23kg) · 1 carry-on each (8kg)<br>
+          Ticket #: 055 2114661132 / 055 2114661133
+        </div>
+      </div>
+
+      <div style="padding:4px 4px 20px;font-size:11px;color:var(--light);line-height:1.7;">
+        Check-in opens 24hrs before departure on the ITA Airways app or website. Photo ID required at check-in. 2nd checked bag from $170 USD.
+      </div>
+    </div>
+  </div>
+
+  <!-- HOTELS -->
+  <div class="screen" id="screen-hotels">
+    <div class="page-header">
+      <div class="ph-eye">4 properties · 10 nights</div>
+      <h2>Hotels</h2>
+    </div>
+    <div class="section-content">
+
+      <div class="hotel-card">
+        <div class="hotel-card-header">
+          <div class="hotel-card-nights">Rome · Nights 1–2</div>
+          <div class="hotel-card-name">Trastevere House B&amp;B</div>
+          <div class="hotel-card-loc">Viale di Trastevere 60, Rome</div>
+        </div>
+        <div class="hotel-card-body">
+          <div class="hrow"><label>Check-in</label><span>Thu, Jun 25 · 10am–midnight</span></div>
+          <div class="hrow"><label>Check-out</label><span>Sat, Jun 27 · 10–11am</span></div>
+          <div class="hrow"><label>Room</label><span>Deluxe Double with Balcony</span></div>
+          <div class="hrow"><label>Guests</label><span>2 adults</span></div>
+          <div class="hrow"><label>Confirmation</label><span class="mono">#6243389033</span></div>
+          <div class="hrow"><label>PIN</label><span class="mono">9366</span></div>
+          <div class="hrow"><label>Phone</label><span>+39 333 658 4646</span></div>
+        </div>
+        <div class="hotel-price"><label>Total</label><span>€612</span></div>
+        <div class="notice-box">
+          <strong>From the hotel</strong>
+          No 24-hr reception — message your arrival time ASAP. Airport shuttle available for €70 (send flight number to arrange). WhatsApp preferred.
+        </div>
+      </div>
+
+      <div class="hotel-card">
+        <div class="hotel-card-header">
+          <div class="hotel-card-nights">Sardinia · Nights 3–5</div>
+          <div class="hotel-card-name">Nascar Hotel</div>
+          <div class="hotel-card-loc">Viale Pedras, Santa Maria Navarrese</div>
+        </div>
+        <div class="hotel-card-body">
+          <div class="hrow"><label>Check-in</label><span>Sat, Jun 27 · 3pm–midnight</span></div>
+          <div class="hrow"><label>Check-out</label><span>Tue, Jun 30 · 7:30–11am</span></div>
+          <div class="hrow"><label>Room</label><span>Standard Double (large double bed ✓)</span></div>
+          <div class="hrow"><label>Guests</label><span>2 adults</span></div>
+          <div class="hrow"><label>Confirmation</label><span class="mono">#6278497807</span></div>
+          <div class="hrow"><label>PIN</label><span class="mono">1715</span></div>
+          <div class="hrow"><label>Phone</label><span>+39 0782 615314</span></div>
+          <div class="hrow"><label>Early check-in</label><span>4–5pm confirmed ✓</span></div>
+        </div>
+        <div class="hotel-price"><label>Total</label><span>€654.95</span></div>
+        <div class="notice-box">
+          <strong>Cancellation</strong>
+          Free cancellation deadline (May 27) has passed. Cancellation now = 50% fee (€355.95). No-show = full price.
+        </div>
+      </div>
+
+      <div class="hotel-card">
+        <div class="hotel-card-header">
+          <div class="hotel-card-nights">Palau, Sardinia · Nights 6–8</div>
+          <div class="hotel-card-name">La Vecchia Fonte Boutique Hotel</div>
+          <div class="hotel-card-loc">Via Fonte Vecchia 48, Palau</div>
+        </div>
+        <div class="hotel-card-body">
+          <div class="hrow"><label>Check-in</label><span>Tue, Jun 30 · 2pm–11:30pm</span></div>
+          <div class="hrow"><label>Check-out</label><span>Fri, Jul 3 · 7–11am</span></div>
+          <div class="hrow"><label>Room</label><span>Junior Suite · 3 nights</span></div>
+          <div class="hrow"><label>Guests</label><span>2 adults</span></div>
+          <div class="hrow"><label>Confirmation</label><span class="mono">#5476022363</span></div>
+          <div class="hrow"><label>PIN</label><span class="mono">4928</span></div>
+          <div class="hrow"><label>Phone</label><span>+39 0789 709750</span></div>
+          <div class="hrow"><label>Free cancel until</label><span>Jun 22, 2026</span></div>
+        </div>
+        <div class="hotel-price"><label>Total</label><span>€1,173</span></div>
+        <div class="notice-box">
+          <strong>From the hotel</strong>
+          Credit card matching reservation name required at check-in. City tax paid on departure only. Parking first-come basis on arrival.
+        </div>
+      </div>
+
+      <div class="hotel-card">
+        <div class="hotel-card-header">
+          <div class="hotel-card-nights">Rome · Night 9</div>
+          <div class="hotel-card-name">Al centro di Roma</div>
+          <div class="hotel-card-loc">Piazza Sant'Andrea della Valle 3, Pantheon</div>
+        </div>
+        <div class="hotel-card-body">
+          <div class="hrow"><label>Check-in</label><span>Fri, Jul 3 · 2–8pm</span></div>
+          <div class="hrow"><label>Check-out</label><span>Sat, Jul 4 · 7:30–11am</span></div>
+          <div class="hrow"><label>Room</label><span>Double overlooking the Basilica</span></div>
+          <div class="hrow"><label>Guests</label><span>2 adults</span></div>
+          <div class="hrow"><label>Confirmation</label><span class="mono">#5364791094</span></div>
+          <div class="hrow"><label>PIN</label><span class="mono">5154</span></div>
+          <div class="hrow"><label>Phone</label><span>+39 333 577 3438</span></div>
+          <div class="hrow"><label>Free cancel until</label><span>Jun 25, 2026</span></div>
+        </div>
+        <div class="hotel-price"><label>Total</label><span>€205.55</span></div>
+        <div class="notice-box">
+          <strong>From the host</strong>
+          WhatsApp preferred. Requested check-in 5–6pm — confirm directly. Check out their extra services link sent by property.
+        </div>
+      </div>
+
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- CAR -->
+  <div class="screen" id="screen-car">
+    <div class="page-header">
+      <div class="ph-eye">Noleggiare · Confirmation #733101569</div>
+      <h2>Car Rental</h2>
+    </div>
+    <div class="section-content">
+
+      <div class="car-card">
+        <div class="car-header">
+          <div class="car-eye">Noleggiare</div>
+          <h3>BMW 1 Series <span style="font-size:14px;opacity:0.6">or similar</span></h3>
+        </div>
+        <div class="car-body">
+          <div class="car-specs">
+            <div class="car-spec"><label>Gearbox</label><span>Automatic</span></div>
+            <div class="car-spec"><label>A/C</label><span>Yes</span></div>
+            <div class="car-spec"><label>Seats</label><span>5</span></div>
+            <div class="car-spec"><label>Bags</label><span>2 large, 1 small</span></div>
+            <div class="car-spec"><label>Fuel</label><span>Full-to-Full</span></div>
+            <div class="car-spec"><label>Pre-paid</label><span>US$371.38</span></div>
+          </div>
+
+          <div class="hrow"><label>Confirmation</label><span class="mono">#733101569</span></div>
+          <div class="hrow"><label>Driver</label><span>Adam Rosen</span></div>
+          <div class="hrow" style="border-top:1px solid rgba(184,149,90,0.1);margin-top:12px;padding-top:12px;"></div>
+
+          <div style="margin:12px 0 8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--light)">Pick-up</div>
+          <div class="hrow"><label>Date &amp; Time</label><span>Sat, Jun 27 · 11:30</span></div>
+          <div class="hrow"><label>Location</label><span>Cagliari Elmas Airport</span></div>
+          <div class="hrow"><label>Address</label><span>Via dei Trasvolatori, Elmas 09030</span></div>
+          <div class="hrow"><label>Counter location</label><span>Parking P4, ~100m outside terminal</span></div>
+
+          <div style="margin:16px 0 8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--light)">Drop-off</div>
+          <div class="hrow"><label>Date &amp; Time</label><span>Fri, Jul 3 · 11:30</span></div>
+          <div class="hrow"><label>Location</label><span>Olbia Costa Smeralda Airport</span></div>
+          <div class="hrow"><label>Address</label><span>Aeroporto di Olbia, 07026</span></div>
+
+          <div style="margin:16px 0 8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--light)">Pay at pick-up</div>
+          <div class="hrow"><label>One-way fee</label><span style="color:var(--terra);font-weight:500;">€75.01</span></div>
+        </div>
+      </div>
+
+      <div class="notice-box" style="margin:0 0 14px;border-radius:12px;border-left-width:3px;">
+        <strong>What to bring</strong>
+        Voucher (print or phone) · Both drivers' licences · Passport or ID · Credit card in main driver's name (Adam Rosen).
+      </div>
+      <div class="notice-box" style="margin:0 0 20px;border-radius:12px;border-left-width:3px;">
+        <strong>Fuel policy</strong>
+        Pick up full, return full. Fill up before returning. Return procedure explained at pick-up counter.
+      </div>
+
+      <div style="background:var(--dark2);color:var(--cream);border-radius:14px;padding:16px 18px;margin-bottom:20px;">
+        <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;">Emergency contact</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:20px;margin-bottom:4px;">Noleggiare</div>
+        <div style="font-size:13px;color:rgba(247,243,236,0.6);">+39 070 242195</div>
+        <div style="font-size:11px;color:rgba(247,243,236,0.4);margin-top:8px;">If running late or issues on the road, call this number directly.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="nav">
+    <button class="nav-btn active" onclick="showScreen('home',this)">
+      <span class="nav-icon">◈</span>
+      <span class="nav-label">Today</span>
+    </button>
+    <button class="nav-btn" onclick="showScreen('flights',this)">
+      <span class="nav-icon">✈</span>
+      <span class="nav-label">Flights</span>
+    </button>
+    <button class="nav-btn" onclick="showScreen('hotels',this)">
+      <span class="nav-icon">⌂</span>
+      <span class="nav-label">Hotels</span>
+    </button>
+    <button class="nav-btn" onclick="showScreen('car',this)">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-label">Car</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ─── NAVIGATION ───────────────────────────────────────────
+function showScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── ITINERARY DATA ────────────────────────────────────────
+const TRIP_START = new Date('2026-06-24T00:00:00');
+const TRIP_END   = new Date('2026-07-04T23:59:59');
+const TOTAL_NIGHTS = 10;
+
+const itinerary = [
+  {
+    date: '2026-06-24',
+    label: 'Wed, June 24',
+    location: 'New York City',
+    events: [
+      { type:'flight', time:'21:10', text:'<strong>Depart JFK</strong> — AZ611, Terminal 1. Arrive Rome 11:50 Jun 25.' }
+    ]
+  },
+  {
+    date: '2026-06-25',
+    label: 'Thu, June 25',
+    location: 'Rome',
+    events: [
+      { type:'flight', time:'11:50', text:'<strong>Arrive FCO</strong> — Terminal 3. Collect luggage.' },
+      { type:'hotel', time:'from 10am', text:'<strong>Check in — Trastevere House B&B</strong>. Viale di Trastevere 60. Call +39 333 658 4646 with arrival time.' }
+    ]
+  },
+  {
+    date: '2026-06-26',
+    label: 'Fri, June 26',
+    location: 'Rome',
+    events: [
+      { type:'hotel', time:'all day', text:'<strong>Trastevere House B&B</strong> — explore Trastevere, Campo de\' Fiori, Colosseum.' }
+    ]
+  },
+  {
+    date: '2026-06-27',
+    label: 'Sat, June 27',
+    location: 'Rome → Cagliari',
+    events: [
+      { type:'hotel', time:'by 11am', text:'<strong>Check out</strong> — Trastevere House B&B.' },
+      { type:'car',   time:'11:30', text:'<strong>Pick up BMW</strong> — Cagliari Elmas Airport, Parking P4. Voucher + licence + credit card required.' },
+      { type:'hotel', time:'from 3pm', text:'<strong>Check in — Nascar Hotel</strong>, Santa Maria Navarrese. Early check-in 4–5pm confirmed.' }
+    ]
+  },
+  {
+    date: '2026-06-28',
+    label: 'Sun, June 28',
+    location: 'Santa Maria Navarrese',
+    events: [
+      { type:'hotel', time:'all day', text:'<strong>Nascar Hotel</strong> — beach day on the east Sardinian coast.' }
+    ]
+  },
+  {
+    date: '2026-06-29',
+    label: 'Mon, June 29',
+    location: 'Santa Maria Navarrese',
+    events: [
+      { type:'hotel', time:'all day', text:'<strong>Nascar Hotel</strong> — last full day in Santa Maria Navarrese.' }
+    ]
+  },
+  {
+    date: '2026-06-30',
+    label: 'Tue, June 30',
+    location: 'Navarrese → Palau',
+    events: [
+      { type:'hotel', time:'by 11am', text:'<strong>Check out</strong> — Nascar Hotel.' },
+      { type:'hotel', time:'from 2pm', text:'<strong>Check in — La Vecchia Fonte</strong>, Palau. Via Fonte Vecchia 48. Credit card in reservation name required.' }
+    ]
+  },
+  {
+    date: '2026-07-01',
+    label: 'Wed, July 1',
+    location: 'Palau, Sardinia',
+    events: [
+      { type:'hotel', time:'all day', text:'<strong>La Vecchia Fonte</strong> — explore Palau, La Maddalena Archipelago.' }
+    ]
+  },
+  {
+    date: '2026-07-02',
+    label: 'Thu, July 2',
+    location: 'Palau, Sardinia',
+    events: [
+      { type:'hotel', time:'all day', text:'<strong>La Vecchia Fonte</strong> — last full day in Sardinia.' }
+    ]
+  },
+  {
+    date: '2026-07-03',
+    label: 'Fri, July 3',
+    location: 'Palau → Rome',
+    events: [
+      { type:'hotel', time:'by 11am', text:'<strong>Check out</strong> — La Vecchia Fonte. Drive to Olbia Airport.' },
+      { type:'car',   time:'11:30', text:'<strong>Drop off BMW</strong> — Olbia Costa Smeralda Airport. Fill tank first.' },
+      { type:'hotel', time:'from 2pm', text:'<strong>Check in — Al centro di Roma</strong>. Piazza Sant\'Andrea della Valle 3. Confirm 5–6pm arrival via WhatsApp.' }
+    ]
+  },
+  {
+    date: '2026-07-04',
+    label: 'Sat, July 4',
+    location: 'Rome → New York',
+    events: [
+      { type:'hotel', time:'by 11am', text:'<strong>Check out</strong> — Al centro di Roma. Head to FCO.' },
+      { type:'flight', time:'15:10', text:'<strong>Depart FCO</strong> — AZ610, Terminal 1. Arrive JFK 18:55.' }
+    ]
+  }
+];
+
+// ─── HOME SCREEN LOGIC ─────────────────────────────────────
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().split('T')[0];
+}
+
+function buildHome() {
+  const today = todayStr();
+  const tripDay = itinerary.find(d => d.date === today);
+  const now = new Date();
+  const isBeforeTrip = now < TRIP_START;
+  const isAfterTrip  = now > TRIP_END;
+
+  // Hero label
+  let heroLabel, heroTitle, progressPct, progressLabel;
+  if (isBeforeTrip) {
+    const daysLeft = Math.ceil((TRIP_START - now) / 86400000);
+    heroLabel = daysLeft === 1 ? 'Departing tomorrow!' : `${daysLeft} days until departure`;
+    heroTitle = document.getElementById('h-hero-title').innerHTML;
+    progressPct = 0;
+    progressLabel = '10 nights · Jun 24–Jul 4';
+  } else if (isAfterTrip) {
+    heroLabel = 'Trip complete — Benvenuti a casa!';
+    progressPct = 100;
+    progressLabel = 'All 10 nights completed';
+  } else {
+    const nightNum = Math.floor((now - TRIP_START) / 86400000) + 1;
+    heroLabel = `Night ${Math.min(nightNum, 10)} of 10`;
+    progressPct = Math.min(100, Math.round((nightNum / TOTAL_NIGHTS) * 100));
+    progressLabel = `${TOTAL_NIGHTS - nightNum + 1} night${TOTAL_NIGHTS - nightNum + 1 !== 1 ? 's' : ''} remaining`;
+  }
+
+  document.getElementById('h-today-label').textContent = heroLabel;
+  document.getElementById('h-progress').style.width = progressPct + '%';
+  document.getElementById('h-progress-label').textContent = progressLabel;
+
+  // Today's events
+  if (tripDay) {
+    document.getElementById('today-day-name').textContent = tripDay.label;
+    document.getElementById('today-location').textContent = tripDay.location;
+    const evEl = document.getElementById('today-events');
+    evEl.innerHTML = tripDay.events.map(ev => `
+      <div class="today-event">
+        <div class="today-event-dot dot-${ev.type}"></div>
+        <div class="today-event-time">${ev.time}</div>
+        <div class="today-event-text">${ev.text}</div>
+      </div>
+    `).join('');
+  } else if (isBeforeTrip) {
+    document.getElementById('today-day-name').textContent = 'Pre-trip';
+    document.getElementById('today-location').textContent = 'New York City';
+    document.getElementById('today-events').innerHTML = `<div class="no-events">Your trip starts June 24. Get packing!</div>`;
+  } else {
+    document.getElementById('today-day-name').textContent = 'Post-trip';
+    document.getElementById('today-location').textContent = 'Home';
+    document.getElementById('today-events').innerHTML = `<div class="no-events">Trip complete. Arrivederci, Italia!</div>`;
+  }
+
+  // Upcoming events (next 3 days)
+  const upcomingLabel = document.getElementById('upcoming-label');
+  const upcomingList  = document.getElementById('upcoming-list');
+  const upcoming = itinerary.filter(d => d.date > today).slice(0, 3);
+  if (upcoming.length > 0) {
+    upcomingLabel.textContent = 'Coming Up';
+    upcomingList.innerHTML = upcoming.map(d => {
+      const dt = new Date(d.date + 'T12:00:00');
+      const mo = dt.toLocaleString('en',{month:'short'});
+      const dy = dt.getDate();
+      const mainEv = d.events[0];
+      return `
+        <div class="upcoming-item">
+          <div class="upcoming-date-box">
+            <div class="umo">${mo}</div>
+            <div class="uday">${dy}</div>
+          </div>
+          <div class="upcoming-info">
+            <strong>${d.location}</strong>
+            <span>${d.events.length} event${d.events.length > 1 ? 's' : ''} · ${mainEv.text.replace(/<[^>]+>/g,'').substring(0,55)}…</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    upcomingLabel.textContent = '';
+    upcomingList.innerHTML = '';
+  }
+}
+
+// ─── WEATHER ───────────────────────────────────────────────
+const WEATHER_LOCATIONS = [
+  { city: 'Rome', lat: 41.9028, lon: 12.4964 },
+  { city: 'Sardinia', lat: 40.1209, lon: 9.0129 }
+];
+
+const WMO_CODES = {
+  0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',
+  45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',
+  61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',
+  77:'Snow grains',80:'Light showers',81:'Showers',82:'Heavy showers',
+  85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm + hail',99:'Thunderstorm + hail'
+};
+
+function wmoEmoji(code) {
+  if (code === 0) return '☀️';
+  if (code <= 2) return '🌤️';
+  if (code <= 3) return '☁️';
+  if (code <= 48) return '🌫️';
+  if (code <= 67) return '🌧️';
+  if (code <= 77) return '❄️';
+  if (code <= 82) return '🌦️';
+  if (code <= 86) return '🌨️';
+  return '⛈️';
+}
+
+async function fetchWeather() {
+  const cards = document.getElementById('weather-cards');
+  try {
+    const results = await Promise.all(WEATHER_LOCATIONS.map(async loc => {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weathercode,windspeed_10m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=celsius&wind_speed_unit=kmh&timezone=Europe%2FRome&forecast_days=1`;
+      const r = await fetch(url);
+      const d = await r.json();
+      return { loc, d };
+    }));
+
+    cards.innerHTML = results.map(({ loc, d }) => {
+      const cur = d.current;
+      const day = d.daily;
+      const temp = Math.round(cur.temperature_2m);
+      const code = cur.weathercode;
+      const desc = WMO_CODES[code] || 'Variable';
+      const max = Math.round(day.temperature_2m_max[0]);
+      const min = Math.round(day.temperature_2m_min[0]);
+      return `
+        <div class="weather-card">
+          <div class="weather-city">${loc.city}</div>
+          <span class="weather-emoji">${wmoEmoji(code)}</span>
+          <div class="weather-temp">${temp}°</div>
+          <div class="weather-desc">${desc}</div>
+          <div class="weather-minmax">↑ ${max}° · ↓ ${min}°</div>
+        </div>
+      `;
+    }).join('');
+  } catch(e) {
+    cards.innerHTML = `
+      <div class="weather-card" style="grid-column:1/-1">
+        <div class="weather-loading">Weather unavailable<br><span style="font-size:10px">Connect to internet to load</span></div>
+      </div>
+    `;
+  }
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+buildHome();
+fetchWeather();
+</script>
+</body>
+</html>
